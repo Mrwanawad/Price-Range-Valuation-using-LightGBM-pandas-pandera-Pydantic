@@ -22,6 +22,8 @@ def installment_pv(price, down_pct, years, annual_rate: float) -> np.ndarray:
     n = years * 4
     r = (1 + annual_rate) ** 0.25 - 1
     safe_n = np.where(n > 0, n, 1)
+    if r == 0:
+        return price.copy()
     annuity = np.where(n > 0, (1 - (1 + r) ** -safe_n) / (r * safe_n), 1.0)
     return price * (down_pct + (1 - down_pct) * annuity)
 

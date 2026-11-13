@@ -22,10 +22,11 @@ def compound_split(df: pd.DataFrame, test_fraction: float, seed: int = 42):
     return df[~mask], df[mask]
 
 
-def fit_quantiles(train: pd.DataFrame, quantiles, params: dict) -> dict:
+def fit_quantiles(train: pd.DataFrame, quantiles, params: dict, features=FEATURES) -> dict:
+    features = list(features)
     return {
         q: lgb.LGBMRegressor(objective="quantile", alpha=q, **params).fit(
-            train[FEATURES], train["target"]
+            train[features], train["target"]
         )
         for q in quantiles
     }
@@ -34,7 +35,8 @@ def fit_quantiles(train: pd.DataFrame, quantiles, params: dict) -> dict:
 def predict_band(models: dict, df: pd.DataFrame) -> pd.DataFrame:
     """Predicted cash price band in EGP. Quantiles are sorted to remove crossing."""
     qs = sorted(models)
-    logp = np.sort(np.column_stack([models[q].predict(df[FEATURES]) for q in qs]), axis=1)
+    feats = list(models[qs[0]].feature_name_)
+    logp = np.sort(np.column_stack([models[q].predict(df[feats]) for q in qs]), axis=1)
     scale = (df["price_index"] * df["bua_m2"]).to_numpy()[:, None]
     cols = [f"q{round(q * 100)}" for q in qs]
     return pd.DataFrame(np.exp(logp) * scale, index=df.index, columns=cols)

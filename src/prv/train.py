@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from prv.config import ROOT, load_config
-from prv.features import build_features
+from prv.features import FEATURES, build_features
 from prv.model import compound_split, evaluate, fit_quantiles, predict_band, time_split
 from prv.schema import validate
 from prv.seed import make_seed
@@ -27,7 +27,10 @@ def run(cfg: dict, df: pd.DataFrame | None = None) -> dict:
     }
     results = {}
     for name, (train, test) in splits.items():
-        models = fit_quantiles(train, cfg["quantiles"], cfg["lgbm"])
+        # Compound identity is unseen by construction in the group split, so the model must
+        # price from developer, location and unit attributes alone.
+        feats = [f for f in FEATURES if not (name == "unseen compounds" and f == "compound")]
+        models = fit_quantiles(train, cfg["quantiles"], cfg["lgbm"], feats)
         results[name] = evaluate(test, predict_band(models, test), cfg["at_market_tolerance"])
     return results
 
@@ -59,6 +62,8 @@ def write_report(results: dict, cfg: dict, path: Path) -> None:
         "  MAPE vs fair uses the hidden synthetic fair price, which real data does not have.",
         "- Coverage target is 80%. Raw quantile models are not calibrated; MAPIE conformal is next.",
         "- Naive band acc = always predicting at market.",
+        "- Unseen-compound error is high by design: each synthetic compound has a hidden premium",
+        "  (about 15% sd) that location and developer cannot explain. Needs comps or geo indices.",
         "- Time split is the primary one (architecture.md: prices drift, no random K-fold).",
         "- MLflow logging skipped in stage 1.",
     ]
