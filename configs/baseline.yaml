@@ -1,0 +1,17 @@
+seed: 42
+n_rows: 5000
+data_path: data/listings.csv
+# Annual discount rate used to convert installment plans to present value (EGP rates are high).
+discount_rate: 0.22
+# Monthly price drift used to deflate targets to a common base month.
+monthly_inflation: 0.02
+quantiles: [0.1, 0.5, 0.9]
+# Listed price within +/- this fraction of the fair (q50) price counts as "at market".
+at_market_tolerance: 0.10
+test_fraction: 0.2
+lgbm:
+  n_estimators: 400
+  learning_rate: 0.05
+  num_leaves: 31
+  min_child_samples: 20
+  verbose: -1
