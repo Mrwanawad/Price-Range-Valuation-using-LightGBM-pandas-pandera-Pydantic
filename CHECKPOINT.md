@@ -14,6 +14,9 @@ Stage 1 shipped to GitHub (public), branch `main`.
   Time split: MAPE vs fair 3.2%, flag accuracy 84.2% (naive 65.4%), q10-q90 coverage 67.8%.
   Unseen compounds: flag accuracy 42.0% (naive 68.2%), coverage 36.3%.
 - 6 pytest tests pass; ruff check and format clean; CI runs both on push.
+- README demo GIF: `docs/demo.gif`, rendered by `docs/demo/render.py` from `scripts/demo.py` output
+  (no vhs on this machine). Re-render after any change to results.
+- Repo: https://github.com/Mrwanawad/Price-Range-Valuation-using-LightGBM-pandas-pandera-Pydantic
 - Windows note: `uv run pytest` fails with "uv trampoline failed to canonicalize script path"; use
   `uv run python -m pytest`.
 

@@ -3,6 +3,8 @@
 A fair cash price band (q10 / q50 / q90) for an Egyptian residential unit, plus a below / at / above market flag
 for its listed price. Built for buyers, brokers and resale sellers who need to know whether an asking price is fair.
 
+<p align="center"><img src="docs/demo.gif" width="100%" alt="Demo: the data contract rejects prices typed in thousands or per m2, an installment plan that looks 49% dearer is 14% cheaper in present value, inflation is deflated out of the target, the quantile band flags listings below, at or above market (including one miss near the 10% edge), and the unseen-compound split does worse than guessing" /></p>
+
 [Architecture](architecture.md) · [Baseline report](reports/baseline.md)
 
 ## Problem
@@ -62,10 +64,14 @@ uv run python scripts/make_seed.py   # data/listings.csv, 5,000 synthetic listin
 uv run python -m prv.train           # trains both splits, writes reports/baseline.md
 uv run python -m pytest -q           # 6 tests: schema, installment PV, features, flag, smoke train
 uv run python -m ruff check .
+uv run python scripts/demo.py        # walk-through of the hard parts (contract, plan, inflation, band, splits)
 ```
 
 `prv.train` builds the seed in memory if `data/listings.csv` is missing. Settings (discount rate, inflation,
 quantiles, tolerance, LightGBM params) live in `configs/baseline.yaml`.
+
+The GIF is rendered from the real output of `scripts/demo.py`: `python docs/demo/render.py` (Pillow, ffmpeg,
+Windows fonts).
 
 ## Layout
 
@@ -78,6 +84,8 @@ src/prv/features.py     price per m2, region, size band, delivery lag, installme
 src/prv/model.py        time and compound splits, quantile LightGBM, price band, market flag, metrics
 src/prv/train.py        runs both splits, writes reports/baseline.md
 scripts/make_seed.py    writes data/listings.csv
+scripts/demo.py         prints the five hard cases shown in the GIF
+docs/demo/render.py     renders docs/demo.gif from scripts/demo.py output
 tests/test_pipeline.py  pytest
 ```
 

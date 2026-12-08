@@ -7,3 +7,4 @@ mlruns/
 data/*.csv
 data/*.parquet
 models/
+docs/demo/build/
