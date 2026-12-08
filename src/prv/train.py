@@ -44,8 +44,10 @@ def write_report(results: dict, cfg: dict, path: Path) -> None:
         f"Target: log cash price per m2, deflated by {cfg['monthly_inflation']:.0%} per month.",
         f"Quantiles q10/q50/q90. Market flag: listed price vs q50, within +/-{tol:.0%} = at market.",
         "",
-        "| split | n test | MAPE vs listed | MAPE vs fair | q10-q90 coverage | mean width "
-        "| band acc | naive band acc |",
+        (
+            "| split | n test | MAPE vs listed | MAPE vs fair | q10-q90 coverage | mean width "
+            "| band acc | naive band acc |"
+        ),
         "|---|---|---|---|---|---|---|---|",
     ]
     for name, m in results.items():

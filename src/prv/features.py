@@ -11,7 +11,16 @@ REGION = {
     "North Coast": "Coast",
 }
 CATEGORICAL = ["compound", "developer", "city", "region", "unit_type", "finishing", "size_band"]
-NUMERIC = ["bedrooms", "bathrooms", "bua_m2", "floor", "delivery_lag_years", "is_ready", "lat", "lon"]
+NUMERIC = [
+    "bedrooms",
+    "bathrooms",
+    "bua_m2",
+    "floor",
+    "delivery_lag_years",
+    "is_ready",
+    "lat",
+    "lon",
+]
 FEATURES = CATEGORICAL + NUMERIC
 BASE_MONTH = pd.Timestamp("2025-01-01")
 

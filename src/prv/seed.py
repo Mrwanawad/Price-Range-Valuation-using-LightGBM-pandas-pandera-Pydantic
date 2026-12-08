@@ -9,10 +9,25 @@ import pandas as pd
 
 # city -> (base cash price per m2 EGP, centroid lat, lon, developers)
 CITY_PRIORS = {
-    "New Cairo": (70_000, 30.03, 31.47, ["Emaar Misr", "SODIC", "Hyde Park", "Mountain View", "La Vista"]),
+    "New Cairo": (
+        70_000,
+        30.03,
+        31.47,
+        ["Emaar Misr", "SODIC", "Hyde Park", "Mountain View", "La Vista"],
+    ),
     "Sheikh Zayed": (62_000, 30.04, 30.98, ["Ora", "SODIC", "Emaar Misr", "Palm Hills"]),
-    "6th of October": (45_000, 29.97, 30.94, ["Palm Hills", "Mountain View", "Tatweer Misr", "Misr Italia"]),
-    "North Coast": (95_000, 30.95, 28.80, ["Emaar Misr", "Ora", "La Vista", "Tatweer Misr", "Palm Hills"]),
+    "6th of October": (
+        45_000,
+        29.97,
+        30.94,
+        ["Palm Hills", "Mountain View", "Tatweer Misr", "Misr Italia"],
+    ),
+    "North Coast": (
+        95_000,
+        30.95,
+        28.80,
+        ["Emaar Misr", "Ora", "La Vista", "Tatweer Misr", "Palm Hills"],
+    ),
     "New Capital": (45_000, 30.02, 31.75, ["City Edge", "Misr Italia", "La Vista", "Hyde Park"]),
 }
 # unit type -> (price per m2 multiplier, bua range m2, bedroom range)
@@ -36,14 +51,14 @@ def _compounds(rng):
         for i in range(8):
             dev = devs[i % len(devs)]
             rows.append(
-                dict(
-                    compound=f"{dev.split()[0]} {city.split()[-1]} {i + 1}",
-                    developer=dev,
-                    city=city,
-                    premium=float(np.exp(rng.normal(0, 0.15))),
-                    lat=lat + rng.normal(0, 0.03),
-                    lon=lon + rng.normal(0, 0.03),
-                )
+                {
+                    "compound": f"{dev.split()[0]} {city.split()[-1]} {i + 1}",
+                    "developer": dev,
+                    "city": city,
+                    "premium": float(np.exp(rng.normal(0, 0.15))),
+                    "lat": lat + rng.normal(0, 0.03),
+                    "lon": lon + rng.normal(0, 0.03),
+                }
             )
     return pd.DataFrame(rows)
 
@@ -58,7 +73,11 @@ def make_seed(n: int = 5000, seed: int = 42) -> pd.DataFrame:
     types = np.where(
         coast,
         rng.choice(["chalet", "twin_house", "villa", "townhouse"], n, p=[0.6, 0.15, 0.1, 0.15]),
-        rng.choice(["apartment", "duplex", "townhouse", "twin_house", "villa"], n, p=[0.6, 0.12, 0.12, 0.1, 0.06]),
+        rng.choice(
+            ["apartment", "duplex", "townhouse", "twin_house", "villa"],
+            n,
+            p=[0.6, 0.12, 0.12, 0.1, 0.06],
+        ),
     )
     ut = [UNIT_TYPES[t] for t in types]
     bua = np.array([rng.uniform(*u[1]) for u in ut]).round(0)
@@ -67,7 +86,9 @@ def make_seed(n: int = 5000, seed: int = 42) -> pd.DataFrame:
     finishing = rng.choice(list(FINISHING), n, p=[0.25, 0.35, 0.40])
     months = rng.integers(0, MONTHS, n)
     listing_date = START + pd.to_timedelta(months * 30 + rng.integers(0, 30, n), unit="D")
-    delivery_year = listing_date.year.to_numpy() + rng.choice([0, 1, 2, 3, 4, 5], n, p=[0.25, 0.15, 0.2, 0.2, 0.12, 0.08])
+    delivery_year = listing_date.year.to_numpy() + rng.choice(
+        [0, 1, 2, 3, 4, 5], n, p=[0.25, 0.15, 0.2, 0.2, 0.12, 0.08]
+    )
     is_flat = np.isin(types, ["apartment", "duplex"])
     floor = np.where(is_flat, rng.integers(0, 10, n), 0)
 
@@ -96,27 +117,27 @@ def make_seed(n: int = 5000, seed: int = 42) -> pd.DataFrame:
     inst_price = np.where(no_plan, np.nan, inst_price)
 
     df = pd.DataFrame(
-        dict(
-            compound=c.compound,
-            developer=c.developer,
-            city=c.city,
-            unit_type=types,
-            bedrooms=beds,
-            bathrooms=baths,
-            bua_m2=bua.astype(float),
-            finishing=finishing,
-            delivery_year=delivery_year,
-            floor=floor,
-            cash_price_egp=cash_price,
-            installment_price_egp=inst_price,
-            down_payment_pct=np.where(no_plan, np.nan, down),
-            installment_years=np.where(no_plan, np.nan, years),
-            lat=(c.lat + rng.normal(0, 0.004, n)).round(5),
-            lon=(c.lon + rng.normal(0, 0.004, n)).round(5),
-            listing_date=listing_date,
-            source_url=[f"synthetic://listing/{i}" for i in range(n)],
+        {
+            "compound": c.compound,
+            "developer": c.developer,
+            "city": c.city,
+            "unit_type": types,
+            "bedrooms": beds,
+            "bathrooms": baths,
+            "bua_m2": bua.astype(float),
+            "finishing": finishing,
+            "delivery_year": delivery_year,
+            "floor": floor,
+            "cash_price_egp": cash_price,
+            "installment_price_egp": inst_price,
+            "down_payment_pct": np.where(no_plan, np.nan, down),
+            "installment_years": np.where(no_plan, np.nan, years),
+            "lat": (c.lat + rng.normal(0, 0.004, n)).round(5),
+            "lon": (c.lon + rng.normal(0, 0.004, n)).round(5),
+            "listing_date": listing_date,
+            "source_url": [f"synthetic://listing/{i}" for i in range(n)],
             # Ground truth only available in synthetic data; used to score the market flag.
-            fair_price_egp=fair_price.round(-3),
-        )
+            "fair_price_egp": fair_price.round(-3),
+        }
     )
     return df
